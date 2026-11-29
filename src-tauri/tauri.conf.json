@@ -1,0 +1,63 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "NOVX Mirror",
+  "version": "3.0.0",
+  "identifier": "com.novx.mirror.v3",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm build:ui",
+    "frontendDist": "../dist-ui"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "NOVX Mirror",
+        "width": 980,
+        "height": 680,
+        "minWidth": 520,
+        "minHeight": 480,
+        "resizable": true,
+        "center": true,
+        "decorations": false,
+        "transparent": false,
+        "visible": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: asset: https://asset.localhost; style-src 'self'; font-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "dmg", "app"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "resources/bin/*": "bin/",
+      "resources/bin/gstreamer-1.0/*": "bin/gstreamer-1.0/",
+      "resources/bin/gio/modules/*": "bin/gio/modules/"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "displayLanguageSelector": false,
+        "languages": ["French", "English", "German"],
+        "compression": "lzma"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "12.0",
+      "frameworks": [],
+      "infoPlist": "Info.plist"
+    }
+  }
+}

@@ -9,3 +9,6 @@ allowBuilds:
   koffi: true
   sharp: true
   unrs-resolver: true
+
+minimumReleaseAgeExclude:
+  - lucide-react@1.84.0

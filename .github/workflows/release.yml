@@ -1,4 +1,4 @@
-name: 🚀 Release
+name: Release Novx v3 (Windows & macOS)
 
 on:
   push:
@@ -10,45 +10,95 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    name: 📦 Build & Release
+  build-windows:
+    name: Build Windows x64 Installer
     runs-on: windows-latest
-
     steps:
-      - name: 📥 Checkout repository
-        uses: actions/checkout@v5
-
-      - name: 🟢 Setup Node.js
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gstreamer
+            mingw-w64-ucrt-x86_64-gst-plugins-base
+            mingw-w64-ucrt-x86_64-gst-plugins-good
+            mingw-w64-ucrt-x86_64-gst-plugins-bad
+            mingw-w64-ucrt-x86_64-gst-plugins-ugly
+            mingw-w64-ucrt-x86_64-gst-libav
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-libplist
+            mingw-w64-ucrt-x86_64-glib-networking
+            mingw-w64-ucrt-x86_64-libsoup3
+      - run: npm install -g pnpm@10
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - shell: pwsh
+        run: |
+          ./scripts/windows/build-core.ps1
+          ./scripts/windows/bundle-runtime.ps1
+      - run: pnpm tauri build --bundles nsis
+      - shell: pwsh
+        run: |
+          $exe = Get-ChildItem target/release/bundle/nsis/*.exe | Select-Object -First 1
+          Copy-Item $exe.FullName Novx-Setup-Windows-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: Novx-Setup-Windows-x64.exe
 
-      - name: 📦 Install pnpm
-        run: npm install -g pnpm@9
+  build-macos:
+    name: Build macOS DMG
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          brew install cmake ninja pkg-config openssl@3 libplist
+          curl -fsSL -o /tmp/gstreamer-runtime.pkg "https://gstreamer.freedesktop.org/data/pkg/osx/1.26.2/gstreamer-1.0-1.26.2-universal.pkg"
+          curl -fsSL -o /tmp/gstreamer-devel.pkg "https://gstreamer.freedesktop.org/data/pkg/osx/1.26.2/gstreamer-1.0-devel-1.26.2-universal.pkg"
+          sudo installer -pkg /tmp/gstreamer-runtime.pkg -target /
+          sudo installer -pkg /tmp/gstreamer-devel.pkg -target /
+      - run: npm install -g pnpm@10
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          ARCH=arm64 bash scripts/macos/build-core.sh
+          pnpm tauri build --bundles app
+          bash scripts/macos/bundle-macos.sh
+          cp target/release/bundle/dmg/NOVX-Mirror-macOS.dmg Novx-macOS-arm64.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: Novx-macOS-arm64.dmg
 
-      - name: 📥 Install dependencies
-        run: pnpm install
-
-      - name: 🧪 Validate code (lint & typecheck)
-        run: pnpm check
-
-      - name: 🏗️ Build Application
-        # electron-builder avec --publish never pour générer l'installateur localement sans collision d'API
-        run: pnpm exec electron-vite build && pnpm exec electron-builder --win --x64 --publish never
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: 🎉 Create or Update GitHub Release
-        # Utilisation de la CLI officielle GitHub 'gh' : idempotent, aucune dépendance d'action Node 20, zéro warning
-        shell: bash
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-windows, build-macos]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="${{ github.ref_name }}"
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag existe déjà, mise à jour des assets avec --clobber..."
-            gh release upload "$tag" dist/Novx-setup.exe dist/latest.yml --clobber
+            gh release upload "$tag" release-assets/* --clobber
           else
-            echo "Création de la release $tag..."
-            gh release create "$tag" dist/Novx-setup.exe dist/latest.yml --title "$tag" --generate-notes
+            gh release create "$tag" release-assets/* --title "$tag" --generate-notes
           fi

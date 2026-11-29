@@ -1,14 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  content: [
-    './src/renderer/index.html',
-    './src/renderer/src/**/*.{ts,tsx}',
-  ],
-  // Stratégie `variant` + tableau = seule forme typée valide pour plusieurs
-  // sélecteurs en Tailwind v3 (la forme ['class', sel] n'accepte qu'UN sélecteur).
-  // Note: l'app n'utilise aucune utilitaire `dark:` (thème géré via variables CSS
-  // + [data-theme]), donc c'est surtout du futur-proofing/cohérence de type.
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
   darkMode: [
     'variant',
     ['&:is(.dark *)', '&:is([data-theme="dark"] *)', '&:is([data-theme="midnight"] *)'],
@@ -25,10 +18,20 @@ const config: Config = {
         surface: 'var(--surface)',
         'surface-2': 'var(--surface-2)',
         danger: 'var(--danger)',
+        success: 'var(--success)',
+        warning: 'var(--warning)',
       },
       fontFamily: {
-        sans: ['Geist', 'system-ui', 'sans-serif'],
-        mono: ['Geist Mono', 'ui-monospace', 'monospace'],
+        sans: [
+          'Segoe UI Variable Text',
+          'Segoe UI',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'SF Pro Text',
+          'system-ui',
+          'sans-serif',
+        ],
+        mono: ['Cascadia Code', 'SF Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
     },
   },
