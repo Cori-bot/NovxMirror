@@ -92,8 +92,11 @@ jobs:
       - name: Install build deps & GStreamer.framework
         run: |
           brew install cmake ninja pkg-config openssl@3 libplist
-          curl -fsSL -o /tmp/gstreamer-runtime.pkg "https://gstreamer.freedesktop.org/data/pkg/osx/1.26.2/gstreamer-1.0-1.26.2-universal.pkg"
-          curl -fsSL -o /tmp/gstreamer-devel.pkg "https://gstreamer.freedesktop.org/data/pkg/osx/1.26.2/gstreamer-1.0-devel-1.26.2-universal.pkg"
+          GST_VER=1.28.9
+          curl -fsSL --retry 5 --retry-all-errors -o /tmp/gstreamer-runtime.pkg \
+            "https://gstreamer.freedesktop.org/data/pkg/osx/${GST_VER}/gstreamer-1.0-${GST_VER}-universal.pkg"
+          curl -fsSL --retry 5 --retry-all-errors -o /tmp/gstreamer-devel.pkg \
+            "https://gstreamer.freedesktop.org/data/pkg/osx/${GST_VER}/gstreamer-1.0-devel-${GST_VER}-universal.pkg"
           sudo installer -pkg /tmp/gstreamer-runtime.pkg -target /
           sudo installer -pkg /tmp/gstreamer-devel.pkg -target /
       - run: npm install -g pnpm@10
