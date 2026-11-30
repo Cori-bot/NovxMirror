@@ -1,6 +1,6 @@
 [package]
 name = "novx-mirror"
-version = "3.0.0"
+version = "0.2.0"
 description = "NOVX Mirror v3 — Low-latency AirPlay receiver (Windows & macOS)"
 authors = ["NOVX"]
 license = "GPL-3.0-or-later"
