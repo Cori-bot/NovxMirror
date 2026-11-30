@@ -22,7 +22,7 @@ jobs:
       - run: pnpm build:ui
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:ui
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: ui-responsive-screenshots
@@ -40,6 +40,7 @@ jobs:
         with:
           components: clippy, rustfmt
       - uses: msys2/setup-msys2@v2
+        id: msys2
         with:
           msystem: UCRT64
           update: true
@@ -62,17 +63,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build uxplay-core.dll + dnssd.dll shim
         shell: pwsh
-        run: ./scripts/windows/build-core.ps1
+        run: ./scripts/windows/build-core.ps1 -MsysRoot "${{ steps.msys2.outputs.msys2-location }}"
       - name: Bundle Windows GStreamer runtime
         shell: pwsh
-        run: ./scripts/windows/bundle-runtime.ps1
+        run: ./scripts/windows/bundle-runtime.ps1 -MsysRoot "${{ steps.msys2.outputs.msys2-location }}"
       - name: Rust lint & tests
         run: |
           cargo clippy --workspace --all-targets -- -D warnings
           cargo test --workspace --config 'profile.dev.panic="unwind"'
       - name: Build Tauri NSIS installer
         run: pnpm tauri build --bundles nsis
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: novx-v3-windows-x64
           path: target/release/bundle/nsis/*.exe
@@ -107,7 +108,7 @@ jobs:
         run: |
           pnpm tauri build --bundles app
           bash scripts/macos/bundle-macos.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: novx-v3-macos-arm64
           path: target/release/bundle/dmg/*.dmg
