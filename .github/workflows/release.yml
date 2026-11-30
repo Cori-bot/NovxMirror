@@ -14,8 +14,8 @@ jobs:
     name: Build Windows x64 Installer
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
@@ -51,7 +51,7 @@ jobs:
         run: |
           $exe = Get-ChildItem target/release/bundle/nsis/*.exe | Select-Object -First 1
           Copy-Item $exe.FullName Novx-Setup-Windows-x64.exe
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: release-windows
           path: Novx-Setup-Windows-x64.exe
@@ -60,8 +60,8 @@ jobs:
     name: Build macOS DMG
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
@@ -81,7 +81,7 @@ jobs:
           pnpm tauri build --bundles app
           bash scripts/macos/bundle-macos.sh
           cp target/release/bundle/dmg/NOVX-Mirror-macOS.dmg Novx-macOS-arm64.dmg
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: release-macos
           path: Novx-macOS-arm64.dmg
@@ -92,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true

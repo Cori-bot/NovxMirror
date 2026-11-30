@@ -12,8 +12,8 @@ jobs:
     name: UI Lint, Typecheck & Responsive Screenshots
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm install -g pnpm@10
@@ -22,7 +22,7 @@ jobs:
       - run: pnpm build:ui
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:ui
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ui-responsive-screenshots
@@ -32,8 +32,8 @@ jobs:
     name: Build Windows x64 (uxplay-core + Tauri NSIS)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
@@ -73,7 +73,7 @@ jobs:
           cargo test --workspace --config 'profile.dev.panic="unwind"'
       - name: Build Tauri NSIS installer
         run: pnpm tauri build --bundles nsis
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: novx-v3-windows-x64
           path: target/release/bundle/nsis/*.exe
@@ -82,8 +82,8 @@ jobs:
     name: Build macOS Apple Silicon (uxplay-core + Tauri DMG)
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
@@ -111,7 +111,7 @@ jobs:
         run: |
           pnpm tauri build --bundles app
           bash scripts/macos/bundle-macos.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: novx-v3-macos-arm64
           path: target/release/bundle/dmg/*.dmg
