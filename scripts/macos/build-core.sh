@@ -31,5 +31,11 @@ ninja -C "$BUILD" uxplay-core
 
 mkdir -p "$OUT_DIR"
 cp -f "$BUILD/uxplay-core.dylib" "$OUT_DIR/uxplay-core.dylib"
+# tauri.conf.json exige que ces globs matchent au moins un fichier (sous Windows
+# bundle-runtime.ps1 les remplit ; sous macOS le vrai GStreamer est injecté plus
+# tard par bundle-macos.sh depuis GStreamer.framework).
+mkdir -p "$OUT_DIR/gstreamer-1.0" "$OUT_DIR/gio/modules"
+: > "$OUT_DIR/gstreamer-1.0/.keep"
+: > "$OUT_DIR/gio/modules/.keep"
 ls -lh "$OUT_DIR/uxplay-core.dylib"
 lipo -archs "$OUT_DIR/uxplay-core.dylib"

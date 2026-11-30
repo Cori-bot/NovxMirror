@@ -276,9 +276,10 @@ export function Select<T extends string = string>({
   }, [phase]);
 
   useEffect(() => {
+    const typeahead = typeaheadRef.current;
     return () => {
       if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
-      if (typeaheadRef.current.timer !== null) window.clearTimeout(typeaheadRef.current.timer);
+      if (typeahead.timer !== null) window.clearTimeout(typeahead.timer);
       detachListeners();
       releaseMenu(menuKey);
     };
