@@ -1016,8 +1016,14 @@ pub enum EngineLifecycleEvent {
     Ready,
     Connected,
     Disconnected,
+    /// Emitted by the Windows host thread after teardown; reserved on macOS.
+    #[allow(dead_code)]
     Stopped,
+    /// Emitted by the Windows host on HWND/engine failures; reserved on macOS.
+    #[allow(dead_code)]
     Error(String),
+    /// Emitted by the Windows host on WM_SIZE fullscreen toggles; reserved on macOS.
+    #[allow(dead_code)]
     FullscreenChanged(bool),
 }
 

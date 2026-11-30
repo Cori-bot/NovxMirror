@@ -519,8 +519,8 @@ fn run_host_window(
 
         if let Some(mon) = monitors::resolve_native(cfg.preferred_monitor) {
             let (ww, wh) = (1280, 720);
-            let x = mon.rect.left + (mon.width() - ww).max(0) / 2;
-            let y = mon.rect.top + (mon.height() - wh).max(0) / 2;
+            let x = mon.rect.left + (mon.width - ww).max(0) / 2;
+            let y = mon.rect.top + (mon.height - wh).max(0) / 2;
             let _ = SetWindowPos(hwnd, None, x, y, ww, wh, SWP_NOZORDER | SWP_NOACTIVATE);
         }
 

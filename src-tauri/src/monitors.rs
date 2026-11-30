@@ -22,16 +22,6 @@ pub struct MonitorInfo {
     pub rect: Rect,
 }
 
-impl MonitorInfo {
-    pub fn width(&self) -> i32 {
-        self.rect.right - self.rect.left
-    }
-
-    pub fn height(&self) -> i32 {
-        self.rect.bottom - self.rect.top
-    }
-}
-
 /// Snapshot displays using Tauri's cross-platform monitor API (works on Windows & macOS).
 pub fn list_for_app(app: &tauri::AppHandle) -> Vec<MonitorInfo> {
     let primary_name = app

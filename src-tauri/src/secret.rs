@@ -2,7 +2,9 @@
 //! Windows: DPAPI (current user). Other OS: XOR obfuscation so the PIN is not
 //! stored as cleartext in config.json.
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result};
+#[cfg(windows)]
+use anyhow::anyhow;
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
 
@@ -34,7 +36,7 @@ pub fn protect(plaintext: &str) -> Result<String> {
     };
 
     let mut bytes = plaintext.as_bytes().to_vec();
-    let mut in_blob = crypt_blob_from_bytes(&mut bytes);
+    let in_blob = crypt_blob_from_bytes(&mut bytes);
     let mut out_blob = CRYPT_INTEGER_BLOB {
         cbData: 0,
         pbData: std::ptr::null_mut(),
@@ -42,7 +44,7 @@ pub fn protect(plaintext: &str) -> Result<String> {
 
     unsafe {
         CryptProtectData(
-            &mut in_blob,
+            &in_blob,
             windows::core::PCWSTR::null(),
             None,
             None,
@@ -73,7 +75,7 @@ pub fn unprotect(encoded: &str) -> Result<String> {
     };
 
     let mut bytes = B64.decode(encoded.as_bytes()).context("pinEncrypted base64")?;
-    let mut in_blob = crypt_blob_from_bytes(&mut bytes);
+    let in_blob = crypt_blob_from_bytes(&mut bytes);
     let mut out_blob = CRYPT_INTEGER_BLOB {
         cbData: 0,
         pbData: std::ptr::null_mut(),
@@ -81,7 +83,7 @@ pub fn unprotect(encoded: &str) -> Result<String> {
 
     unsafe {
         CryptUnprotectData(
-            &mut in_blob,
+            &in_blob,
             None,
             None,
             None,
