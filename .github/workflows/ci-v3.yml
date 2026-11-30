@@ -79,7 +79,7 @@ jobs:
 
   build-macos:
     name: Build macOS Apple Silicon (uxplay-core + Tauri DMG)
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
