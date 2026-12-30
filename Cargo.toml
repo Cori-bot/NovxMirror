@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/airplay-lib-sys",
+    "crates/airplay-lib",
+    "src-tauri",
+]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.dev]
+# FFI callbacks into uxplay-core must never unwind across the C ABI boundary.
+panic = "abort"

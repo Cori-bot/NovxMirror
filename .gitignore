@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build outputs
+out/
+dist/
+dist-ui/
+release/
+target/
+third_party/uxplay/build*/
+src-tauri/gen/
+src-tauri/resources/bin/
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editors & IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Cache
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.prettiercache
+.parcel-cache
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Tests & screenshots
+setup.ps1
+test-results/
+playwright-report/
+.claude-session.tmp
+.claude/scheduled_tasks.lock

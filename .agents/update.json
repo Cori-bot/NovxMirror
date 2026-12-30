@@ -1,0 +1,103 @@
+[
+  {
+    "date": "2026-11-11T22:05:00+01:00",
+    "actions": [
+      "Correction CI/CD GitHub Actions (.github/workflows/release.yml) : ajout du déclenchement sur tags Git 'v*' et workflow_dispatch, ajout du contrôle qualité pnpm check (lint + typecheck) avant build et publication automatique.",
+      "Correction de l'erreur de lint no-undef dans src/main/shortcuts.ts (import explicite de ShortcutDetails depuis electron).",
+      "Sécurisation et blocage total du zoom dans Electron (src/main/windows.ts avec setVisualZoomLevelLimits(1,1), setZoomFactor(1) et neutralisation des raccourcis Ctrl +/-/0/wheel) et dans l'interface web (index.html avec viewport user-scalable=no et globals.css avec touch-action: pan-x pan-y).",
+      "Définition d'une taille minimale sécurisée pour l'application (minWidth: 720, minHeight: 560) dans src/main/windows.ts afin d'éviter tout écrasement ou illisibilité de l'UI, tout en garantissant un redimensionnement et agrandissement sans aucune limite supérieure.",
+      "Améliorations UX et accessibilité : fermeture des modales et overlays (BonjourModal, PageOverlay, Select) via la touche Escape, focus-visible soigné pour la navigation clavier.",
+      "Mise en place d'un banc de test automatisé Playwright (tests/ui-responsive.spec.ts et playwright.config.ts) validant 18 scénarios multi-tailles (720x560 minimum, 960x680 défaut, 1280x720 720p, 1920x1080 1080p FHD, 2560x1440 2K, 1080x1920 vertical) avec tests de navigation, absence de débordement horizontal, ouverture/fermeture des menus et modales."
+    ],
+    "changes": [
+      ".github/workflows/release.yml",
+      "src/main/shortcuts.ts",
+      "src/main/windows.ts",
+      "src/renderer/index.html",
+      "src/renderer/src/styles/globals.css",
+      "src/renderer/src/components/BonjourModal.tsx",
+      "src/renderer/src/components/PageOverlay.tsx",
+      "eslint.config.mjs",
+      "playwright.config.ts",
+      "tests/ui-responsive.spec.ts",
+      ".gitignore",
+      "package.json",
+      "pnpm-lock.yaml"
+    ]
+  },
+  {
+    "date": "2026-11-11T22:39:00+01:00",
+    "actions": [
+      "Passage de la version de l'application à 0.1.0 dans package.json pour la première release officielle v0.1.",
+      "Validation intégrale : build electron-vite réussi, pnpm check (lint + typecheck) à 0 erreur, et 18/18 tests Playwright validés sur toutes les résolutions d'écran.",
+      "Création du tag Git v0.1.0 et push vers origin main et origin v0.1.0 pour déclencher le pipeline de build et publication automatique de la release GitHub (Novx-setup.exe)."
+    ],
+    "changes": [
+      "package.json",
+      ".agents/update.json"
+    ]
+  },
+  {
+    "date": "2026-11-11T23:10:00+01:00",
+    "actions": [
+      "Résolution de l'erreur CI/CD GitHub Actions 'ERROR packages field missing or empty' lors du pnpm install : ajout de 'packages: - \".\"' dans pnpm-workspace.yaml pour déclarer explicitement le workspace sous pnpm v9.",
+      "Mise à niveau de la version de Node.js dans release.yml à Node 22 (pour résoudre l'avertissement de dépréciation de Node 20 sur les runners Windows Server 2025).",
+      "Refonte complète du README.md en Français professionnel : badges dynamiques, guide d'installation claire, architecture D3D11/UxPlay/WASAPI, commandes de développement et détails sur les tests multi-tailles Playwright."
+    ],
+    "changes": [
+      "pnpm-workspace.yaml",
+      ".github/workflows/release.yml",
+      "README.md",
+      ".agents/update.json"
+    ]
+  },
+  {
+    "date": "2026-11-11T23:28:00+01:00",
+    "actions": [
+      "Alignement de la configuration de publication GitHub Releases sur celle de SwitchMaster : 'releaseType: release' et 'private: false' dans package.json (pour publier directement en release publique et non en Draft brouillon).",
+      "Nettoyage du déclencheur CI dans release.yml : déclenchement uniquement sur les tags Git 'v*' (et workflow_dispatch manuel), suppression du déclencheur 'push branches: main' pour éviter les doubles exécutions et releases en doublon.",
+      "Mise à jour du tag Git v0.1.0."
+    ],
+    "changes": [
+      "package.json",
+      ".github/workflows/release.yml",
+      ".agents/update.json"
+    ]
+  },
+  {
+    "date": "2026-11-12T00:10:00+01:00",
+    "actions": [
+      "Mise à jour des actions GitHub vers leurs versions natives Node 24 pour éliminer l'avertissement de dépréciation Node 20 : passage à actions/checkout@v5, actions/setup-node@v5 et pnpm/action-setup@v4.",
+      "Création et push du tag propre v0.1.0 pour déclencher une publication unique sans warnings."
+    ],
+    "changes": [
+      ".github/workflows/release.yml",
+      ".agents/update.json"
+    ]
+  },
+  {
+    "date": "2026-11-12T00:50:00+01:00",
+    "actions": [
+      "Résolution de la cause racine des releases en double (différence identifiée avec SwitchMaster) : passage à l'action officielle softprops/action-gh-release@v2 au lieu d'electron-builder --publish always.",
+      "Mise à jour de .github/workflows/release.yml : compilation avec electron-builder --publish never pour générer l'installateur localement sans appel API concurrent, puis création unifiée et idempotente de la release GitHub via softprops/action-gh-release@v2 avec generate_release_notes: true.",
+      "Suppression du tag local obsolète et recréation du tag v0.1.0 pour garantir une release unique et propre."
+    ],
+    "changes": [
+      ".github/workflows/release.yml",
+      ".agents/update.json"
+    ]
+  },
+  {
+    "date": "2026-11-12T07:10:00+01:00",
+    "actions": [
+      "Correction de l'échec de publication 'Validation Failed: already_exists tag_name' et des warnings de dépréciation Node 20 dans GitHub Actions.",
+      "Remplacement de softprops/action-gh-release@v2 par la CLI officielle native GitHub 'gh release' (script Bash vérifiant si la release existe déjà avec gh release view et basculant entre 'gh release create' et 'gh release upload --clobber' de manière 100% idempotente).",
+      "Remplacement de l'action pnpm/action-setup@v4 par l'installation directe 'npm install -g pnpm@9' sous Node 22 pour éliminer l'ultime warning Node 20 sur les runners Windows Server 2025.",
+      "Recréation propre du tag v0.1.0 et push vers GitHub pour déclencher le pipeline sans aucune erreur ni warning."
+    ],
+    "changes": [
+      ".github/workflows/release.yml",
+      ".agents/update.json"
+    ]
+  }
+]
